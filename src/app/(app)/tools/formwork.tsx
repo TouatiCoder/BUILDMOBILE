@@ -88,7 +88,11 @@ export default function FormworkCalculatorScreen() {
       const out = { ...prev };
       for (const field of LENGTH_FIELDS) {
         const v = parseNumberInput(prev[field]);
-        if (v !== null) out[field] = String(Number(lengthFromMeters(lengthToMeters(v, unit), next).toFixed(4)));
+        if (v !== null) {
+          const converted = String(Number(lengthFromMeters(lengthToMeters(v, unit), next).toFixed(4)));
+          // Keep the comma as the decimal mark in French, like everywhere else.
+          out[field] = locale === 'fr' ? converted.replace('.', ',') : converted;
+        }
       }
       return out;
     });
@@ -139,8 +143,11 @@ export default function FormworkCalculatorScreen() {
           : null
       }
       summarize={(c) => {
+        // Show the saved calculation in the unit it was made in (m² or ft²).
         const out = c.output as { surfaceAreaM2?: number; plywoodSheets?: number };
-        return t('common.formworkSavedSummary', { area: formatNumber(out.surfaceAreaM2 ?? 0, locale), sheets: out.plywoodSheets ?? 0 });
+        const savedUnit: FormworkUnitSystem = (c.input as { unitSystem?: string }).unitSystem === 'imperial' ? 'imperial' : 'metric';
+        const area = `${formatNumber(areaFromSquareMeters(out.surfaceAreaM2 ?? 0, savedUnit), locale)} ${FORMWORK_UNIT_SYMBOLS[savedUnit].area}`;
+        return t('common.formworkSavedSummary', { area, sheets: out.plywoodSheets ?? 0 });
       }}>
       <ChipGroup<FormworkUnitSystem>
         value={unit}

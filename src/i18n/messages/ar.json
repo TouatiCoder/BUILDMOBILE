@@ -377,7 +377,7 @@
     "formworkSavedMessage": "تم حفظ الحساب بنجاح.",
     "formworkEmptySaved": "لا توجد بيانات محفوظة.",
     "formworkNoProject": "لا يوجد مشروع",
-    "formworkSavedSummary": "المساحة: {area} م², عدد الأوراق: {sheets}",
+    "formworkSavedSummary": "المساحة: {area}، عدد الأوراق: {sheets}",
     "formworkTypeLabel": "نوع الأساس",
     "formworkTypeSlab": "بلاطة موحدة",
     "formworkTypeStrip": "قاعدة شريطية",

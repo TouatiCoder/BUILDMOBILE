@@ -162,7 +162,9 @@ export const inventoryApi = {
   },
   filters: () => api.get<{ categories: string[]; suppliers: { id: string; name: string }[] }>('/api/inventory/materials/filters'),
   stats: () => api.get<InventoryStats>('/api/inventory/stats'),
-  movements: (limit: number) => api.get<StockMovementRow[]>('/api/inventory/movements', { limit }),
+  /** order: "desc" = most recent first (default), "asc" = oldest first. */
+  movements: (limit: number, order: 'asc' | 'desc' = 'desc') =>
+    api.get<StockMovementRow[]>('/api/inventory/movements', { limit, ...(order === 'asc' ? { order } : {}) }),
   /** Sets the exact stock of a material in one warehouse (PATCH /api/inventory). */
   setQuantity: (input: { material_id: string; warehouse_id: string; quantity: number }) =>
     api.patch<{ success: true; quantity: number; created: boolean }>('/api/inventory', input),

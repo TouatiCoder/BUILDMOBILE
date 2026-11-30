@@ -6,6 +6,7 @@ import { FlatList, View } from 'react-native';
 import { inventoryApi } from '@/api/endpoints';
 import type { StockMovementRow } from '@/api/types';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/feedback';
+import { ChipGroup } from '@/components/fields';
 import { ListRow } from '@/components/layout';
 import { AppText, StatusBadge, AppButton } from '@/components/primitives';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -20,9 +21,11 @@ export default function MovementsScreen() {
   const { t, locale } = useI18n();
   const isFocused = useIsFocused();
   const [limit, setLimit] = useState(PAGE);
+  // Date sort: most recent first by default, or oldest first.
+  const [order, setOrder] = useState<'desc' | 'asc'>('desc');
   const q = useQuery({
-    queryKey: ['inventory', 'movements', limit],
-    queryFn: () => inventoryApi.movements(limit),
+    queryKey: ['inventory', 'movements', limit, order],
+    queryFn: () => inventoryApi.movements(limit, order),
     placeholderData: (prev) => prev,
     refetchInterval: isFocused ? 1_000 : false,
     refetchIntervalInBackground: false,
@@ -43,6 +46,19 @@ export default function MovementsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: t('inventory.stockMovements') }} />
+      <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>
+        <ChipGroup<'desc' | 'asc'>
+          value={order}
+          onChange={(next) => {
+            setOrder(next);
+            setLimit(PAGE);
+          }}
+          options={[
+            { value: 'desc', label: locale === 'ar' ? 'الأحدث أولاً' : locale === 'en' ? 'Newest first' : 'Plus récents' },
+            { value: 'asc', label: locale === 'ar' ? 'الأقدم أولاً' : locale === 'en' ? 'Oldest first' : 'Plus anciens' },
+          ]}
+        />
+      </View>
       {q.isLoading ? (
         <View style={{ padding: spacing.lg }}>
           <ListSkeleton />

@@ -377,7 +377,7 @@
     "formworkSavedMessage": "Formwork calculation saved to project notes.",
     "formworkEmptySaved": "No saved calculations yet.",
     "formworkNoProject": "No project",
-    "formworkSavedSummary": "Area {area} m2, Sheets {sheets}",
+    "formworkSavedSummary": "Area {area}, Sheets {sheets}",
     "formworkTypeLabel": "Foundation type",
     "formworkTypeSlab": "Monolithic slab",
     "formworkTypeStrip": "Strip footing",

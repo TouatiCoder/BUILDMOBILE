@@ -377,7 +377,7 @@
     "formworkSavedMessage": "Le calcul de coffrage a été enregistré dans les notes du projet.",
     "formworkEmptySaved": "Aucun calcul enregistré pour le moment.",
     "formworkNoProject": "Aucun projet",
-    "formworkSavedSummary": "Surface {area} m2, Panneaux {sheets}",
+    "formworkSavedSummary": "Surface {area}, Panneaux {sheets}",
     "formworkTypeLabel": "Type de fondation",
     "formworkTypeSlab": "Dalle monolithique",
     "formworkTypeStrip": "Semelle filante",
