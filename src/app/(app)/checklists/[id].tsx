@@ -3,9 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { ApiError } from '@/api/client';
 import { checklistsApi } from '@/api/endpoints';
 import type { ChecklistDetail } from '@/api/types';
-import { ErrorState, ListSkeleton } from '@/components/feedback';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/feedback';
 import { ListGroup, Screen } from '@/components/layout';
 import { AppText, StatusBadge, AppButton, AppCard, ProgressBar } from '@/components/primitives';
 import { useAuth } from '@/auth/AuthProvider';
@@ -46,16 +47,40 @@ export default function ChecklistDetailScreen() {
     onSuccess: () => router.back(),
   });
 
+  // Title shown before the checklist is loaded (otherwise the raw route "checklists/[id]" appears).
+  const fallbackTitle = t('common.checklistsPageTitle');
+
   if (q.isLoading) {
     return (
       <Screen>
+        <Stack.Screen options={{ title: fallbackTitle }} />
         <ListSkeleton rows={3} />
+      </Screen>
+    );
+  }
+  if (q.error instanceof ApiError && q.error.status === 404) {
+    // Deleted, or the user is neither its creator nor on its project's team.
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: fallbackTitle }} />
+        <EmptyState
+          icon="lock-closed-outline"
+          title={locale === 'ar' ? 'قائمة التحقق غير متوفرة' : locale === 'en' ? 'Checklist unavailable' : 'Checklist introuvable'}
+          message={locale === 'ar'
+            ? 'تم حذفها أو أنها ليست لك: فقط من أنشأها أو فريق مشروعها يمكنهم فتحها.'
+            : locale === 'en'
+              ? 'It was deleted, or it is not yours: only its creator or its project team can open it.'
+              : "Elle a été supprimée, ou elle n'est pas à vous : seuls son créateur et l'équipe de son projet peuvent l'ouvrir."}
+          actionLabel={locale === 'ar' ? 'رجوع' : locale === 'en' ? 'Back' : 'Retour'}
+          onAction={() => router.back()}
+        />
       </Screen>
     );
   }
   if (q.isError || !q.data) {
     return (
       <Screen>
+        <Stack.Screen options={{ title: fallbackTitle }} />
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       </Screen>
     );
