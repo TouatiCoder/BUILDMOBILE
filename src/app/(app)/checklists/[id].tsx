@@ -29,17 +29,47 @@ export default function ChecklistDetailScreen() {
   const applyServer = (res: { item: ChecklistDetail }) => {
     queryClient.setQueryData(key, (prev: { item: ChecklistDetail } | undefined) => (prev ? { item: { ...prev.item, ...res.item } } : res));
   };
+  // Checkboxes and status move together (the server applies the same rule):
+  // all boxes checked = completed; "Marquer comme terminée" checks every box;
+  // "Rouvrir" unchecks them. The screen updates at once, then shows the
+  // server's answer (or reloads it if the request fails).
+  const updateLocal = (change: (item: ChecklistDetail) => ChecklistDetail) => {
+    queryClient.setQueryData(key, (prev: { item: ChecklistDetail } | undefined) => (prev ? { item: change(prev.item) } : prev));
+  };
+  const reloadOnError = () => void queryClient.invalidateQueries({ queryKey: key });
   const toggle = useApiMutation({
     mutationFn: (vars: { itemId: string; isChecked: boolean }) => checklistsApi.toggleItem(id, vars.itemId, vars.isChecked),
     invalidate: [['checklists']],
     onSuccess: applyServer,
+    onError: reloadOnError,
   });
   const setStatus = useApiMutation({
     mutationFn: (status: 'completed' | 'in_progress') => checklistsApi.update(id, { status }),
     invalidate: [['checklists']],
     successMessage: t('common.success'),
     onSuccess: applyServer,
+    onError: reloadOnError,
   });
+  const busy = toggle.isPending || setStatus.isPending;
+
+  const toggleItem = (itemId: string, isChecked: boolean) => {
+    updateLocal((c) => {
+      const items = c.items.map((i) => (i.id === itemId ? { ...i, isChecked } : i));
+      const allChecked = items.length > 0 && items.every((i) => i.isChecked);
+      return { ...c, items, status: allChecked ? 'completed' : 'in_progress', completedAt: allChecked ? c.completedAt ?? new Date().toISOString() : null };
+    });
+    toggle.mutate({ itemId, isChecked });
+  };
+
+  const changeStatus = (status: 'completed' | 'in_progress') => {
+    updateLocal((c) => ({
+      ...c,
+      status,
+      completedAt: status === 'completed' ? new Date().toISOString() : null,
+      items: c.items.map((i) => ({ ...i, isChecked: status === 'completed' })),
+    }));
+    setStatus.mutate(status);
+  };
   const remove = useApiMutation({
     mutationFn: () => checklistsApi.remove(id),
     invalidate: [['checklists']],
@@ -117,10 +147,10 @@ export default function ChecklistDetailScreen() {
           <Pressable
             key={item.id}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: item.isChecked, disabled: toggle.isPending }}
+            accessibilityState={{ checked: item.isChecked, disabled: busy }}
             accessibilityLabel={item.label}
-            disabled={toggle.isPending}
-            onPress={() => toggle.mutate({ itemId: item.id, isChecked: !item.isChecked })}
+            disabled={busy}
+            onPress={() => toggleItem(item.id, !item.isChecked)}
             style={({ pressed }) => ({
               flexDirection: 'row',
               alignItems: 'center',
@@ -141,9 +171,34 @@ export default function ChecklistDetailScreen() {
 
       <View style={{ gap: spacing.sm }}>
         {c.status === 'completed' ? (
-          <AppButton title={t('checklists.reopen')} variant="secondary" icon="refresh-outline" loading={setStatus.isPending} onPress={() => setStatus.mutate('in_progress')} />
+          <AppButton
+            title={t('checklists.reopen')}
+            variant="secondary"
+            icon="refresh-outline"
+            loading={setStatus.isPending}
+            disabled={busy}
+            onPress={async () => {
+              const ok = await confirm({
+                title: t('checklists.reopen'),
+                message: locale === 'ar'
+                  ? 'إعادة الفتح ستزيل التأشير عن جميع العناصر.'
+                  : locale === 'en'
+                    ? 'Reopening will uncheck every item.'
+                    : 'Rouvrir va décocher tous les éléments.',
+                confirmLabel: t('checklists.reopen'),
+                destructive: false,
+              });
+              if (ok) changeStatus('in_progress');
+            }}
+          />
         ) : (
-          <AppButton title={t('checklists.markCompleted')} icon="checkmark-done-outline" loading={setStatus.isPending} onPress={() => setStatus.mutate('completed')} />
+          <AppButton
+            title={t('checklists.markCompleted')}
+            icon="checkmark-done-outline"
+            loading={setStatus.isPending}
+            disabled={busy}
+            onPress={() => changeStatus('completed')}
+          />
         )}
         {isCreator ? (
           <AppButton

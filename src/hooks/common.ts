@@ -56,6 +56,8 @@ export function useApiMutation<TVars, TResult = unknown>(options: {
   invalidate?: QueryKey[];
   successMessage?: string;
   onSuccess?: (result: TResult, vars: TVars) => void;
+  /** Runs after the error toast, e.g. to undo an optimistic update. */
+  onError?: (error: unknown, vars: TVars) => void;
 }) {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -68,6 +70,9 @@ export function useApiMutation<TVars, TResult = unknown>(options: {
       if (options.successMessage) toast.show('success', options.successMessage);
       options.onSuccess?.(result, vars);
     },
-    onError: (error) => toast.show('error', describe(error)),
+    onError: (error, vars) => {
+      toast.show('error', describe(error));
+      options.onError?.(error, vars);
+    },
   });
 }
