@@ -12,6 +12,7 @@ import { AppButton, AppCard, AppText, IconButton } from '@/components/primitives
 import { useApiMutation } from '@/hooks/common';
 import { useI18n } from '@/i18n/I18nProvider';
 import { parseDecimalInput, toNumber } from '@/lib/format';
+import { formatQuantity, unitLabel } from '@/lib/units';
 import { colors, spacing } from '@/theme/tokens';
 
 type Mode = 'entry' | 'transfer';
@@ -47,7 +48,7 @@ export default function InventoryOperationScreen() {
   const assign = useApiMutation({ mutationFn: inventoryApi.assignUnassigned, invalidate: [['inventory']], successMessage: t('inventory.transferSaved'), onSuccess: onDone });
 
   const selectedMaterial = (materials.data ?? []).find((m) => m.id === materialId);
-  const materialOptions: Option[] = (materials.data ?? []).map((m) => ({ value: m.id, label: m.name, description: m.unit }));
+  const materialOptions: Option[] = (materials.data ?? []).map((m) => ({ value: m.id, label: m.name, description: unitLabel(m.unit, locale) }));
   const sourceStockByWarehouse = useMemo(() => {
     const stock = new Map<string, number>();
     // Rows without a warehouse ("Sans dépôt") are grouped under UNASSIGNED so
@@ -69,7 +70,7 @@ export default function InventoryOperationScreen() {
       value: w.id,
       label: w.name,
       description: mode === 'transfer' && stock !== undefined
-        ? `Stock: ${stock} ${selectedMaterial?.unit ?? ''}`.trim()
+        ? `${t('common.stockLabel')}: ${formatQuantity(stock, selectedMaterial?.unit, locale)}`
         : w.location ?? undefined,
     };
   });
@@ -78,7 +79,7 @@ export default function InventoryOperationScreen() {
   const sourceOptions: Option[] = [
     ...warehouseOptions.filter((w) => (sourceStockByWarehouse.get(w.value) ?? 0) > 0),
     ...(unassignedStock > 0
-      ? [{ value: UNASSIGNED, label: t('inventory.noWarehouse'), description: `Stock: ${unassignedStock} ${selectedMaterial?.unit ?? ''}`.trim() }]
+      ? [{ value: UNASSIGNED, label: t('inventory.noWarehouse'), description: `${t('common.stockLabel')}: ${formatQuantity(unassignedStock, selectedMaterial?.unit, locale)}` }]
       : []),
   ];
 
@@ -105,7 +106,12 @@ export default function InventoryOperationScreen() {
       if (sourceId && destinationId && sourceId === destinationId) next.destination = t('inventory.destinationWarehouseRequiredError');
       const sourceStock = sourceId ? sourceStockByWarehouse.get(sourceId) : undefined;
       if (sourceId && sourceStock !== undefined && qty !== null && qty > sourceStock) {
-        next.quantity = `Stock insuffisant : ${sourceStock} ${selectedMaterial?.unit ?? ''} disponible(s) dans le dépôt source.`.trim();
+        const available = formatQuantity(sourceStock, selectedMaterial?.unit, locale);
+        next.quantity = tr(
+          `Stock insuffisant. Disponible dans le dépôt source : ${available}.`,
+          `Not enough stock. Available in the source warehouse: ${available}.`,
+          `المخزون غير كافٍ. المتوفر في المستودع المصدر: ${available}.`,
+        );
       }
     }
     setErrors(next);
@@ -210,7 +216,7 @@ export default function InventoryOperationScreen() {
           </>
         )}
         <AppInput
-          label={`${t('inventory.quantity')}${selectedMaterial ? ` (${selectedMaterial.unit})` : ''}`}
+          label={`${t('inventory.quantity')}${selectedMaterial ? ` (${unitLabel(selectedMaterial.unit, locale)})` : ''}`}
           required
           value={quantity}
           onChangeText={setQuantity}

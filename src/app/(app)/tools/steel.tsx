@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { collectHaWeightFieldErrors, computeHaWeight, HA_DIAMETERS_MM } from '@/lib/calculators/steel';
 import { parseNumberInput } from '@/lib/calculators/validation';
 import { formatCurrency, formatNumber } from '@/lib/format';
+import { unitLabel } from '@/lib/units';
 import { spacing } from '@/theme/tokens';
 
 /** Mobile port of app/tools/steel-calculator (HA rebar weight, optional price from the material library). */
@@ -91,7 +92,7 @@ export default function SteelCalculatorScreen() {
             value: m.id,
             label:
               m.unitPrice != null
-                ? t('common.steelMaterialOptionWithPrice', { name: m.name, price: formatCurrency(m.unitPrice, locale), unit: m.unit })
+                ? t('common.steelMaterialOptionWithPrice', { name: m.name, price: formatCurrency(m.unitPrice, locale), unit: unitLabel(m.unit, locale) })
                 : t('common.steelMaterialOptionWithoutPrice', { name: m.name, noPrice: t('common.steelNoPrice') }),
           }))}
           onChange={setMaterialId}

@@ -8,8 +8,9 @@ import { ListGroup, ListRow, Screen } from '@/components/layout';
 import { AppText, StatusBadge, AppButton, AppCard, KeyValue, SectionHeader } from '@/components/primitives';
 import { useApiMutation, useConfirm, usePermissions } from '@/hooks/common';
 import { useI18n } from '@/i18n/I18nProvider';
-import { formatCurrency, formatDate, formatDateTime, formatNumber, fullName, toNumber } from '@/lib/format';
+import { formatCurrency, formatDate, formatDateTime, fullName, toNumber } from '@/lib/format';
 import { orderStatusLabel, orderStatusTone } from '@/lib/labels';
+import { formatQuantity } from '@/lib/units';
 import { spacing } from '@/theme/tokens';
 
 /**
@@ -87,7 +88,7 @@ export default function OrderDetailScreen() {
               <ListRow
                 key={it.id}
                 title={it.material?.name ?? '—'}
-                subtitle={`${formatNumber(toNumber(it.quantity), locale)} ${it.material?.unit ?? ''} × ${formatCurrency(toNumber(it.unitPrice), locale)}`}
+                subtitle={`${formatQuantity(toNumber(it.quantity), it.material?.unit, locale)} × ${formatCurrency(toNumber(it.unitPrice), locale)}`}
                 right={<AppText variant="bodyStrong">{formatCurrency(toNumber(it.totalPrice), locale)}</AppText>}
               />
             ))}

@@ -19,6 +19,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { formatCurrency, formatNumber, toNumber } from '@/lib/format';
 import { aggregateStock } from '@/lib/inventory';
 import { stockState, stockStateLabel, stockStateTone } from '@/lib/labels';
+import { formatQuantity, unitLabel } from '@/lib/units';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 type StockFilter = 'all' | 'low' | 'critical';
@@ -250,7 +251,7 @@ function MaterialRow({ material }: { material: InventoryMaterial }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${material.name}, ${formatNumber(s.quantity, locale)} ${material.unit}, ${stockStateLabel(t, state)}`}
+      accessibilityLabel={`${material.name}, ${formatQuantity(s.quantity, material.unit, locale)}, ${stockStateLabel(t, state)}`}
       onPress={() => router.push({ pathname: '/materials/[id]', params: { id: material.id } })}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}>
       <View style={{ flex: 1, gap: 4 }}>
@@ -264,7 +265,7 @@ function MaterialRow({ material }: { material: InventoryMaterial }) {
       </View>
       <View style={{ alignItems: 'flex-end', gap: 4 }}>
         <AppText variant="title">
-          {formatNumber(s.quantity, locale)} <AppText variant="small">{material.unit}</AppText>
+          {formatNumber(s.quantity, locale)} <AppText variant="small">{unitLabel(material.unit, locale, s.quantity)}</AppText>
         </AppText>
         <AppText variant="caption">
           {t('common.minLabel')} {formatNumber(s.minThreshold, locale)}

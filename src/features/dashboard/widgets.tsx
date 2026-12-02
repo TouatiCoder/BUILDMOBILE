@@ -7,7 +7,8 @@ import { EmptyState, LoadingState } from '@/components/feedback';
 import { ListGroup, ListRow } from '@/components/layout';
 import { AppCard, AppText, IconTile, ProgressBar, SectionHeader, StatusBadge, type IconName } from '@/components/primitives';
 import { useI18n } from '@/i18n/I18nProvider';
-import { formatCurrency, formatDate, formatDateTime, formatNumber, toNumber } from '@/lib/format';
+import { formatCurrency, formatDate, formatDateTime, toNumber } from '@/lib/format';
+import { formatQuantity } from '@/lib/units';
 import { aggregateStock } from '@/lib/inventory';
 import {
   movementLabel,
@@ -171,7 +172,7 @@ export function StockAlertsSection({ materials, loading }: { materials: Inventor
                 icon="cube-outline"
                 iconTone="info"
                 title={material.name}
-                subtitle={`${t('common.stockLabel')}: ${formatNumber(stock.quantity, locale)} ${material.unit}`}
+                subtitle={`${t('common.stockLabel')}: ${formatQuantity(stock.quantity, material.unit, locale)}`}
                 onPress={() => router.push({ pathname: '/materials/[id]', params: { id: material.id } })}
               />
             );
@@ -225,7 +226,7 @@ export function MovementsSection({ movements, loading }: { movements: StockMovem
               subtitle={formatDateTime(m.movement_date, locale)}
               right={
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <AppText variant="label" color={colors.text}>{`${formatNumber(Number(m.quantity), locale)} ${m.material?.unit ?? ''}`}</AppText>
+                  <AppText variant="label" color={colors.text}>{formatQuantity(Number(m.quantity), m.material?.unit, locale)}</AppText>
                   <StatusBadge label={movementLabel(t, m.movement_type)} tone={movementTone(m.movement_type)} />
                 </View>
               }

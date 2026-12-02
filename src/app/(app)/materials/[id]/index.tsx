@@ -13,6 +13,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { formatCurrency, formatNumber, toNumber } from '@/lib/format';
 import { aggregateStock } from '@/lib/inventory';
 import { stockState, stockStateLabel, stockStateTone } from '@/lib/labels';
+import { formatQuantity, unitLabel } from '@/lib/units';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function MaterialDetailScreen() {
@@ -98,13 +99,13 @@ export default function MaterialDetailScreen() {
       </AppCard>
 
       <StatGrid>
-        <StatCard icon="cube-outline" label={t('inventory.availableStock')} value={`${formatNumber(s.quantity, locale)} ${m.unit}`} tone={stockStateTone(state)} />
+        <StatCard icon="cube-outline" label={t('inventory.availableStock')} value={formatQuantity(s.quantity, m.unit, locale)} tone={stockStateTone(state)} />
         <StatCard icon="cash-outline" label={t('inventory.stockValue')} value={formatCurrency(s.quantity * unitPrice, locale)} tone="violet" />
       </StatGrid>
 
       <AppCard style={{ gap: spacing.xs }}>
         <KeyValue label={t('inventory.category')} value={m.category ?? t('inventory.uncategorized')} />
-        <KeyValue label={t('inventory.unit')} value={m.unit} />
+        <KeyValue label={t('inventory.unit')} value={unitLabel(m.unit, locale)} />
         {m.barcode ? <KeyValue label={tr('QR code / code-barres', 'QR code / barcode', 'QR code / الباركود')} value={m.barcode} /> : null}
         <KeyValue label={t('inventory.unitPrice')} value={formatCurrency(unitPrice, locale)} />
         <KeyValue label={t('inventory.supplier')} value={m.supplier && m.supplier.isActive !== false ? m.supplier.name : t('inventory.noSupplier')} />
@@ -125,7 +126,7 @@ export default function MaterialDetailScreen() {
                 title={r.warehouse?.name ?? t('inventory.noWarehouse')}
                 right={
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-                    <AppText variant="bodyStrong">{`${formatNumber(toNumber(r.quantity), locale)} ${m.unit}`}</AppText>
+                    <AppText variant="bodyStrong">{formatQuantity(toNumber(r.quantity), m.unit, locale)}</AppText>
                     {can('manage_inventory') && r.warehouseId ? (
                       <IconButton
                         icon="create-outline"
@@ -147,7 +148,7 @@ export default function MaterialDetailScreen() {
           key={editingRow.warehouseId}
           title={tr('Modifier la quantité', 'Edit quantity', 'تعديل الكمية')}
           message={`${m.name} — ${editingRow.name}`}
-          label={`${tr('Nouvelle quantité', 'New quantity', 'الكمية الجديدة')} (${m.unit})`}
+          label={`${tr('Nouvelle quantité', 'New quantity', 'الكمية الجديدة')} (${unitLabel(m.unit, locale)})`}
           initialValue={String(editingRow.quantity)}
           invalidMessage={tr('Saisissez une quantité de 0 ou plus.', 'Enter a quantity of 0 or more.', 'دخل كمية 0 أو أكثر.')}
           confirmLabel={t('common.save')}

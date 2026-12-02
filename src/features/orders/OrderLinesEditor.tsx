@@ -6,7 +6,8 @@ import { BarcodeScanner } from '@/components/BarcodeScanner';
 import { AppInput, SelectField } from '@/components/fields';
 import { AppButton, AppText, StatusBadge } from '@/components/primitives';
 import { useI18n } from '@/i18n/I18nProvider';
-import { formatCurrency, formatNumber, parseDecimalInput, toNumber } from '@/lib/format';
+import { formatCurrency, parseDecimalInput, toNumber } from '@/lib/format';
+import { formatQuantity, unitLabel } from '@/lib/units';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 /** One article of a purchase order being edited. `materialId` is null until chosen. */
@@ -143,10 +144,10 @@ export function OrderLinesEditor({
         const takenElsewhere = new Set(lines.filter((other) => other.key !== line.key).map((other) => other.materialId));
         const options = supplierMaterials
           .filter((m) => !takenElsewhere.has(m.id))
-          .map((m) => ({ value: m.id, label: m.name, description: `${formatCurrency(toNumber(m.unitPrice), locale)} / ${m.unit || '—'}` }));
+          .map((m) => ({ value: m.id, label: m.name, description: `${formatCurrency(toNumber(m.unitPrice), locale)} / ${unitLabel(m.unit, locale) || '—'}` }));
         // A line of an existing order whose material is no longer linked to the supplier stays selectable.
         if (line.materialId && !options.some((o) => o.value === line.materialId)) {
-          options.unshift({ value: line.materialId, label: line.name, description: line.unit || '—' });
+          options.unshift({ value: line.materialId, label: line.name, description: unitLabel(line.unit, locale) || '—' });
         }
         const rows = material ? stockRows(material) : [];
         const stock = rows.reduce((sum, row) => sum + row.quantity, 0);
@@ -184,7 +185,7 @@ export function OrderLinesEditor({
                 <View style={{ flexDirection: 'row', gap: spacing.sm }}>
                   <View style={{ flex: 1 }}>
                     <AppInput
-                      label={`${tr('Quantité', 'Quantity', 'الكمية')}${unit ? ` (${unit})` : ''}`}
+                      label={`${tr('Quantité', 'Quantity', 'الكمية')}${unit ? ` (${unitLabel(unit, locale)})` : ''}`}
                       value={line.quantity}
                       onChangeText={(value) => update(line.key, { quantity: sanitizeDecimal(value) })}
                       keyboardType="decimal-pad"
@@ -213,12 +214,12 @@ export function OrderLinesEditor({
                     {rows.map((row) => (
                       <View key={row.name} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
                         <AppText variant="small">{row.name}</AppText>
-                        <AppText variant="small">{`${formatNumber(row.quantity, locale)} ${unit}`.trim()}</AppText>
+                        <AppText variant="small">{formatQuantity(row.quantity, unit, locale)}</AppText>
                       </View>
                     ))}
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }}>
                       <AppText variant="small">Total</AppText>
-                      <AppText variant="small">{`${formatNumber(stock, locale)} ${unit}`.trim()}</AppText>
+                      <AppText variant="small">{formatQuantity(stock, unit, locale)}</AppText>
                     </View>
                     {min > 0 && stock <= min ? (
                       <View style={{ alignItems: 'flex-start', marginTop: spacing.xs }}>

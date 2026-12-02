@@ -10,8 +10,9 @@ import { ChipGroup } from '@/components/fields';
 import { ListRow } from '@/components/layout';
 import { AppText, StatusBadge, AppButton } from '@/components/primitives';
 import { useI18n } from '@/i18n/I18nProvider';
-import { formatDateTime, formatNumber, fullName } from '@/lib/format';
+import { formatDateTime, fullName } from '@/lib/format';
 import { movementLabel, movementTone } from '@/lib/labels';
+import { formatQuantity } from '@/lib/units';
 import { colors, spacing } from '@/theme/tokens';
 
 const PAGE = 50;
@@ -88,7 +89,7 @@ export default function MovementsScreen() {
                     </AppText>
                   </View>
                 }
-                right={<AppText variant="bodyStrong">{`${formatNumber(Number(m.quantity), locale)} ${m.material?.unit ?? ''}`}</AppText>}
+                right={<AppText variant="bodyStrong">{formatQuantity(Number(m.quantity), m.material?.unit, locale)}</AppText>}
               />
             );
           }}
