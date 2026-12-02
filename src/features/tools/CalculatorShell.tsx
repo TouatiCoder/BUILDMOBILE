@@ -13,6 +13,7 @@ import { useApiMutation, useConfirm, usePermissions } from '@/hooks/common';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { CalculationErrorCode } from '@/lib/calculators/validation';
 import { formatDateTime } from '@/lib/format';
+import { projectStatusLabel } from '@/lib/labels';
 import { colors, spacing } from '@/theme/tokens';
 
 /** Error code → message key, same mapping as the website calculators. */
@@ -108,7 +109,7 @@ export function CalculatorShell({
         <SelectField
           label={t('common.concreteProjectPlaceholder')}
           value={projectId}
-          options={(projects.data?.items ?? []).map((p) => ({ value: p.id, label: p.status ? `${p.name} (${p.status})` : p.name }))}
+          options={(projects.data?.items ?? []).map((p) => ({ value: p.id, label: p.status ? `${p.name} (${projectStatusLabel(t, p.status)})` : p.name }))}
           onChange={setProjectId}
           allowClear
           placeholder={projects.data?.items.length ? t('common.concreteNoProject') : t('common.toolsNoProjectsAvailable')}
@@ -132,6 +133,8 @@ export function CalculatorShell({
                 key={c.id}
                 icon="document-text-outline"
                 title={summarize(c)}
+                // The summary is the calculation's interpretation: show it in full.
+                titleLines={0}
                 subtitle={[c.project?.name, c.notes, formatDateTime(c.createdAt, locale)].filter(Boolean).join(' · ')}
                 right={
                   <IconButton

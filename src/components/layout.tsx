@@ -83,8 +83,11 @@ export function ListRow({
   right,
   onPress,
   accessibilityLabel,
+  titleLines = 2,
 }: {
   title: string;
+  /** Max lines of the title before "…"; 0 shows it in full. */
+  titleLines?: number;
   subtitle?: string;
   meta?: ReactNode;
   icon?: IconName;
@@ -97,7 +100,7 @@ export function ListRow({
     <>
       {icon ? <IconTile icon={icon} tone={iconTone} size={40} /> : null}
       <View style={{ flex: 1, gap: 3 }}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
+        <AppText variant="bodyStrong" numberOfLines={titleLines}>
           {title}
         </AppText>
         {subtitle ? (
